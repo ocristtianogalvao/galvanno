@@ -168,3 +168,4 @@ header::before{transition:background .3s}header.solido::before{background:#0c0c0
 @media(max-width:900px) and (orientation:portrait){.filme{height:620svh}.dupla .cena{object-position:50% 12%}.dupla .cena[data-n=look-2-3]{-webkit-mask:none;mask:none}.etq{min-height:0;display:block;margin-top:72px}.etq img{position:static;height:auto;transform:none!important}.etq::after{display:none}.etq div{padding-top:24px}.leg{bottom:calc(28px + env(safe-area-inset-bottom))}.trilho{scroll-snap-type:x proximity}}
 @media(max-width:640px){.filtros{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--g)*-1);padding-right:var(--g)}.filtros::-webkit-scrollbar{display:none}.filtros>*{flex:none}}
 @media(hover:none){.setas button[data-rola]{display:none}}
+@media(orientation:landscape){.cel .cena{object-fit:contain}}

@@ -9,25 +9,34 @@ const FIM=[.17,.305,.45,.605,.745,.895], cenaDe=p=>{ const i=FIM.findIndex(f=>p<
 const ativas=(c=atual)=>c===6?[2,5]:[c]; /* no fim, os dois looks dividem a tela */
 let P=0, atual=-1, vis=true, ultimo=-9e9, fotos=0;
 const prog=()=>{ const h=filme.offsetHeight-innerHeight; return h>0?Math.min(1,Math.max(0,scrollY/h)):0; };
-/* No celular entram recortes verticais, mais leves. O arquivo vem inteiro por fetch porque o Safari não toca vídeo de servidor sem resposta parcial. */
-const deitada=matchMedia('(min-width:901px),(orientation:landscape)'), urls={}; let cel=!deitada.matches;
-const nome=i=>cenas[i].dataset.n, poe=i=>cenas[i].poster=cel?`video/c/${nome(i)}.jpg`:`img/${nome(i)}.jpg`;
-function carrega(i){ const v=cenas[i], u=(cel?'video/c/':'video/')+nome(i)+'.mp4'; if(!v||v.dataset.u===u) return; v.dataset.u=u;
-  urls[u]??=fetch(u).then(r=>{ if(!r.ok) throw r.status; return r.blob(); }).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>u);
-  urls[u].then(l=>{ if(v.dataset.u!==u) return; v.src=l; v.load(); tocar(); }); }
-/* Com pouca bateria o iPhone recusa vídeo automático: entra uma imagem animada por cima, até o primeiro toque. */
-const reserva={};
-function troca(i){ if(reserva[i]||!cel) return; const g=new Image(); g.className='cena'; g.dataset.n=nome(i); g.alt=''; g.setAttribute('aria-hidden','true'); g.src=`video/c/${nome(i)}.webp`; reserva[i]=g; g.classList.toggle('on',ativas().includes(i)); cenas[i].after(g); }
-function volta(i){ reserva[i]?.remove(); delete reserva[i]; }
-const deve=i=>ativas().includes(i)&&vis&&!calmo&&!document.hidden&&!$('#inicio').hidden;
-const espera={};
-const tocar=()=>cenas.forEach((v,i)=>{ if(!deve(i)){ v.pause(); return; } if(!v.src) return; clearTimeout(espera[i]); const t=v.currentTime;
-  espera[i]=setTimeout(()=>{ if(!deve(i)) return; if(v.currentTime===t) troca(i); else volta(i); },1200);
-  v.play().catch(e=>{ if(e.name!=='AbortError'&&deve(i)) troca(i); }); });
-addEventListener('touchend',()=>{ if(Object.keys(reserva).length||cenas.some((v,i)=>deve(i)&&v.paused)) tocar(); },{passive:true});
-function prepara(c){ if(!calmo) for(let i=0;i<=Math.min(5,c+1);i++) carrega(i); }
+/* No celular não há vídeo: cada cena é um pacote de quadros verticais desenhado em canvas, que nenhum modo do iPhone bloqueia. */
+const cel=matchMedia('(max-width:900px) and (orientation:portrait),(hover:none) and (pointer:coarse)').matches, V='?v=3', urls={};
+const nome=i=>cenas[i].dataset.n, deve=i=>ativas().includes(i)&&vis&&!document.hidden&&!$('#inicio').hidden;
+if(cel) document.documentElement.classList.add('cel');
+if(cel) cenas.forEach((v,i)=>{ const c=document.createElement('canvas'), n=v.dataset.n, g=new Image(); c.className='cena'; c.dataset.n=n; c.width=432; c.height=768; c.setAttribute('aria-hidden','true');
+  g.onload=()=>{ if(!c.desenhou) c.getContext('2d').drawImage(g,0,0,432,768); }; g.src=`video/c/${n}.jpg`; v.replaceWith(c); cenas[i]=c; });
+
+/* quadros: abre o pacote e mantém prontos só os próximos, para não encher a memória do aparelho */
+const rolos=cenas.map(()=>({pos:0,n:0,partes:null,img:new Map()}));
+function abre(i,vez=0){ const r=rolos[i]; if(r.pedido&&!vez) return; r.pedido=true;
+  fetch(`video/c/${nome(i)}.bin${V}`).then(x=>{ if(!x.ok) throw x.status; return x.arrayBuffer(); }).then(b=>{ const d=new DataView(b), n=d.getUint32(0,true), l=[]; let o=4+4*n; for(let k=0;k<n;k++){ const t=d.getUint32(4+4*k,true); l.push(new Blob([new Uint8Array(b,o,t)],{type:'image/webp'})); o+=t; } r.partes=l; r.n=n; r.pos%=n; }).catch(()=>{ if(vez<5) setTimeout(()=>abre(i,vez+1),1500*(vez+1)); }); }
+function pega(r,k){ let g=r.img.get(k); if(g) return g; g=new Image(); g.pronto=false; const u=URL.createObjectURL(r.partes[k]), fim=()=>URL.revokeObjectURL(u); g.onload=()=>{ fim(); const ok=()=>{ g.pronto=true; }; g.decode?g.decode().then(ok,ok):ok(); }; g.onerror=fim; g.src=u; r.img.set(k,g); return g; }
+function pinta(i,sentido){ const r=rolos[i]; if(!r.partes) return; const k=Math.floor(r.pos)%r.n, perto=new Set(); for(let j=-2;j<=9;j++) perto.add(((k+j*sentido)%r.n+r.n)%r.n);
+  for(const q of r.img.keys()) if(!perto.has(q)) r.img.delete(q); for(const q of perto) pega(r,q);
+  const g=r.img.get(k); if(g.pronto&&r.feito!==k){ const c=cenas[i]; c.getContext('2d').drawImage(g,0,0); c.desenhou=true; r.feito=k; } }
+/* parado, o look anda no próprio ritmo; a rolagem apressa o passo e, para cima, faz voltar */
+let antesT=0, antesY=scrollY, embalo=0;
+function anda(t){ requestAnimationFrame(anda); const dt=Math.min(.1,(t-antesT)/1000); antesT=t; const dy=scrollY-antesY; antesY=scrollY; embalo+=(Math.max(-60,Math.min(60,dy))-embalo)*.35; if(Math.abs(embalo)<.05) embalo=0;
+  const passo=embalo*.11+(calmo||embalo<-.4?0:24*dt), sentido=passo<0?-1:1;
+  cenas.forEach((e,i)=>{ const r=rolos[i]; if(!deve(i)){ if(r.img.size&&!ativas().includes(i)) r.img.clear(); return; } if(r.n) r.pos=((r.pos+passo)%r.n+r.n)%r.n; pinta(i,sentido); }); }
+
+/* No computador, o vídeo vem inteiro por fetch porque o Safari não toca vídeo de servidor sem resposta parcial. */
+function carrega(i){ const v=cenas[i], u=`video/${nome(i)}.mp4`; if(v.dataset.u) return; v.dataset.u=u; fetch(u).then(r=>{ if(!r.ok) throw r.status; return r.blob(); }).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>u).then(l=>{ v.src=l; v.load(); tocar(); }); }
+const tocar=()=>{ if(!cel) cenas.forEach((v,i)=>{ if(!deve(i)||calmo) v.pause(); else if(v.src) v.play().catch(()=>{}); }); };
+addEventListener('pointerup',tocar);
+function prepara(c){ for(let i=0;i<=Math.min(5,c+1);i++) cel?abre(i):!calmo&&carrega(i); }
 function rola(){ if($('#inicio').hidden) return; P=prog(); const v=filme.getBoundingClientRect().bottom>0, c=cenaDe(P); legs.forEach(l=>l.e.classList.toggle('on',P>=l.a&&P<=l.b));
-  if(c!==atual){ const antes=atual; atual=c; palco.classList.toggle('dupla',c===6); cenas.forEach((e,i)=>{ const on=ativas(c).includes(i); e.classList.toggle('on',on); reserva[i]?.classList.toggle('on',on); }); prepara(c); if(antes>=0&&!calmo) ativas(c).forEach(i=>{ try{ cenas[i].currentTime=0; }catch{} }); if(antes>=0) flash(); vis=v; tocar(); }
+  if(c!==atual){ const antes=atual; atual=c; palco.classList.toggle('dupla',c===6); cenas.forEach((e,i)=>{ const on=ativas(c).includes(i); e.classList.toggle('on',on); }); prepara(c); if(antes>=0&&!calmo) ativas(c).forEach(i=>{ rolos[i].pos=0; if(!cel) try{ cenas[i].currentTime=0; }catch{} }); if(antes>=0) flash(); vis=v; tocar(); }
   else if(v!==vis){ vis=v; tocar(); } }
 const cabeca=()=>$('#topo').classList.toggle('solido',$('#inicio').hidden?scrollY>12:filme.getBoundingClientRect().bottom<70);
 addEventListener('scroll',()=>{ rola(); cabeca(); },{passive:true}); addEventListener('resize',rola); document.addEventListener('visibilitychange',tocar); addEventListener('hashchange',()=>setTimeout(()=>{ rola(); tocar(); cabeca(); },60));
@@ -60,7 +69,7 @@ function flash(x,y){ const t=performance.now(); if(calmo||t-ultimo<500) return f
 
 /* folha de contato */
 const tira=$('#tira'); tira.innerHTML=['look-1-3','look-2-1','look-2-3','look-1-2','look-2-2'].map(n=>`<figure class="v"><img src="img/${n}.jpg" alt="" loading="lazy"></figure>`).join('');
-function revela(){ const q=ativas(), n=q[Math.floor(Math.random()*q.length)], e=reserva[n]||cenas[n], w=e.videoWidth||e.naturalWidth, h=e.videoHeight||e.naturalHeight; if(!w||e.readyState<2) return; const f=document.createElement('figure'), c=document.createElement('canvas'), g=c.getContext('2d'); c.width=480; c.height=640; const l=Math.min(w,h*.75), s=l/.75, x=cel?0:Math.min(w-l,Math.max(0,onde(n,e.currentTime)*w-l/2)), y=(h-s)*.3; g.filter='brightness(1.35) contrast(1.15)'; g.drawImage(e,x,y,l,s,0,0,480,640);
+function revela(){ const q=ativas(), n=q[Math.floor(Math.random()*q.length)], e=cenas[n], w=e.videoWidth||(cel?432:0), h=e.videoHeight||768; if(!w||e.readyState<2) return; const f=document.createElement('figure'), c=document.createElement('canvas'), g=c.getContext('2d'); c.width=480; c.height=640; const l=Math.min(w,h*.75), s=l/.75, x=cel?0:Math.min(w-l,Math.max(0,onde(n,e.currentTime)*w-l/2)), y=(h-s)*.3; g.filter='brightness(1.35) contrast(1.15)'; g.drawImage(e,x,y,l,s,0,0,480,640);
   f.className='nova'; c.setAttribute('role','img'); c.setAttribute('aria-label','Sua foto '+(++fotos)); f.append(c); tira.prepend(f); const v=[...tira.querySelectorAll('.v')].pop(); v?v.remove():tira.children.length>8&&tira.lastElementChild.remove(); }
 const dispara=(x,y)=>{ if(calmo||flash(x,y)) revela(); };
 $('#disparo').addEventListener('click',e=>{ e.stopPropagation(); const r=e.currentTarget.getBoundingClientRect(); dispara(r.left+r.width/2,r.top+r.height/2); });
@@ -68,7 +77,6 @@ let px=0,py=0; palco.addEventListener('pointerdown',e=>{px=e.clientX;py=e.client
 
 /* em tela estreita o enquadramento acompanha o look */
 function segue(){ requestAnimationFrame(segue); if(cel||!vis||$('#inicio').hidden) return; for(const i of ativas()){ const e=cenas[i], W=e.clientWidth, w=e.clientHeight*1.75; if(w<=W*1.05){ e.style.removeProperty('--x'); continue; } const x=onde(i,calmo?1.6:e.currentTime); e.style.setProperty('--x',(100*Math.min(1,Math.max(0,(x*w-W/2)/(w-W)))).toFixed(2)+'%'); } }
-cenas.forEach((v,i)=>{ v.muted=true; poe(i); });
-deitada.addEventListener('change',()=>{ cel=!deitada.matches; cenas.forEach((v,i)=>{ volta(i); v.style.removeProperty('--x'); poe(i); }); prepara(atual); rola(); });
-rola(); requestAnimationFrame(segue);
+if(!cel) cenas.forEach(v=>{ v.muted=true; v.poster=`img/${v.dataset.n}.jpg`; });
+rola(); requestAnimationFrame(cel?anda:segue);
 }
