@@ -10,7 +10,7 @@ const ativas=(c=atual)=>c===6?[2,5]:[c]; /* no fim, os dois looks dividem a tela
 let P=0, atual=-1, vis=true, ultimo=-9e9, fotos=0;
 const prog=()=>{ const h=filme.offsetHeight-innerHeight; return h>0?Math.min(1,Math.max(0,scrollY/h)):0; };
 /* No celular não há vídeo: cada cena é um pacote de quadros verticais desenhado em canvas, que nenhum modo do iPhone bloqueia. */
-const cel=matchMedia('(max-width:900px) and (orientation:portrait),(hover:none) and (pointer:coarse)').matches, V='?v=3', urls={};
+const cel=matchMedia('(max-width:900px) and (orientation:portrait),(hover:none) and (pointer:coarse)').matches, V='?v=4', urls={};
 const nome=i=>cenas[i].dataset.n, deve=i=>ativas().includes(i)&&vis&&!document.hidden&&!$('#inicio').hidden;
 if(cel) document.documentElement.classList.add('cel');
 if(cel) cenas.forEach((v,i)=>{ const c=document.createElement('canvas'), n=v.dataset.n, g=new Image(); c.className='cena'; c.dataset.n=n; c.width=432; c.height=768; c.setAttribute('aria-hidden','true');

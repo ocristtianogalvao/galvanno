@@ -169,3 +169,20 @@ header::before{transition:background .3s}header.solido::before{background:#0c0c0
 @media(max-width:640px){.filtros{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--g)*-1);padding-right:var(--g)}.filtros::-webkit-scrollbar{display:none}.filtros>*{flex:none}}
 @media(hover:none){.setas button[data-rola]{display:none}}
 @media(orientation:landscape){.cel .cena{object-fit:contain}}
+
+/* coleção Bota-fora */
+@font-face{font-family:Estencil;src:url(../fontes/stardos-stencil.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ocre:#d99a33;--vinho:#5a1b20}
+.est{font-family:Estencil,var(--tit);font-weight:700;text-transform:uppercase;color:var(--ocre);line-height:.9;letter-spacing:.01em}
+.bf{padding-top:clamp(64px,9vw,140px)}
+.bf-abre{position:relative;min-height:min(100svh,62vw);display:grid;align-items:end;overflow:hidden;margin-bottom:3px}
+.bf-abre img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.bf-abre::after{content:"";position:absolute;inset:0;background:linear-gradient(#0c0c0d,#0c0c0d00 18% 62%,#0c0c0dd0),linear-gradient(90deg,#0c0c0dc0,#0c0c0d00 52%);pointer-events:none}
+.bf-abre>div{position:relative;z-index:1;padding:var(--g);display:grid;gap:22px;justify-items:start}
+.bf-abre .est{font-size:clamp(52px,9.4vw,168px)}.bf-abre p{max-width:34ch;font-size:19px}
+.bf-abre.pag{min-height:100svh}.bf-abre.pag+.grade{margin:0}
+.bf-par{margin-top:clamp(64px,9vw,140px)}.bf-par+.bf-par{margin-top:3px}.bf-par figure{margin:0;overflow:hidden;position:relative;background:#161616}.bf-par figure img{position:absolute;inset:0}
+.leg .bts.ini{justify-content:flex-start;margin-top:0}
+@media(max-width:760px){.bf-abre{min-height:0;display:block}.bf-abre img{position:static;height:auto;aspect-ratio:4/5;object-position:77% 50%}.bf-abre::after{background:linear-gradient(#0c0c0d,#0c0c0d00 16%)}.bf-abre>div{padding-top:20px;gap:14px}.bf-abre.pag{min-height:0}.bf-abre .est{font-size:min(15.5vw,110px)}.bf-par.inv>figure{order:-1}.leg .bts.ini{gap:8px}.leg .bts.ini .bt{padding:0 16px}}
+header nav a,header nav button{white-space:nowrap}
+@media(min-width:901px) and (max-width:1240px){#bt-som span{display:none}}

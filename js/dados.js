@@ -1,6 +1,20 @@
 /* Catálogo. Preços e medidas são fictícios: troque aqui. */
 const TAM={r:['PP','P','M','G','GG'],c:['36','38','40','42','44','46'],b:['Único']};
 const PECAS=[
+/* Coleção Bota-fora (bf:1) */
+{id:'jaqueta-cacamba',n:'Jaqueta Caçamba',t:'Jaquetas',p:3290,g:'r',c:'Ocre, vinho e ferrugem',m:'Lona encerada com pintura craquelada',d:'A tinta lasca a cada uso e mostra a ferrugem. 0600 é a hora em que a festa acabou.',z:[[31,20,2.6],[78,80,3]],x:['camiseta-residuos','bolsa-gancho'],bf:1},
+{id:'camisa-hera',n:'Camisa Hera',t:'Camisas',p:1890,g:'r',c:'Preto e verde-escuro',m:'Popeline preta com folhas bordadas',d:'Ficou parada tempo demais. A hera subiu pela vista e deu a volta no colarinho.',z:[[48,0,2.6],[26,70,2.4]],x:['calca-poca','bolsa-entulho'],bf:1},
+{id:'camiseta-bota-fora',n:'Camiseta Bota-fora',t:'Camisetas',p:460,g:'r',c:'Cal',m:'Malha pesada com banho de cal',d:'As letras têm a textura de uma caçamba de verdade: ocre em cima, vinho embaixo.',z:[[50,17,2],[81,98,3]],x:['jeans-arranque','bolsa-cacamba'],bf:1},
+{id:'bolsa-cacamba',n:'Bolsa Caçamba',t:'Bolsas',p:3890,g:'b',c:'Ocre e vinho',m:'Couro pintado',k:'Gigante, 56 × 34 cm',d:'Uma caçamba de couro, com costelas, borda dobrada e espaço para a noite inteira.',z:[[50,59,2.4],[99,63,2.6]],x:['jaqueta-cacamba','calca-queda'],bf:1},
+{id:'jaqueta-amassado',n:'Jaqueta Amassado',t:'Jaquetas',p:4490,g:'r',c:'Preto, com ocre nas bordas',m:'Couro moldado',d:'Couro batido como lataria. A gola fecha com um gancho de içar.',z:[[51,0,2.8],[30,33,2.4]],x:['camiseta-retirada','calca-poca'],bf:1},
+{id:'camiseta-residuos',n:'Camiseta Resíduos',t:'Camisetas',p:480,g:'r',c:'Preto lavado',m:'Malha preta lavada',d:'Globo, lustre, taças, um salto e um casaco de pele. Tudo o que sobrou coube numa caçamba.',z:[[50,21,2],[84,100,3]],x:['jaqueta-cacamba','bolsa-gancho'],bf:1},
+{id:'camisa-cal',n:'Camisa Cal',t:'Camisas',p:1790,g:'r',c:'Cal e tijolo',m:'Algodão em relevo com cal craquelada',d:'Uma parede caiada que dá para vestir. O tijolo aparece onde a cal caiu.',z:[[38,85,2.4],[96,0,2.6]],x:['calca-queda','bolsa-entulho'],bf:1},
+{id:'bolsa-gancho',n:'Bolsa Gancho',t:'Bolsas',p:2990,g:'b',c:'Vinho',m:'Couro envernizado amassado',k:'Grande, 42 × 36 cm',d:'Shoulder bag amassada. A alça corre por um gancho de içar em aço.',z:[[45,0,2.4],[50,100,2.4]],x:['jaqueta-amassado','camisa-faixa'],bf:1},
+{id:'camisa-faixa',n:'Camisa Faixa',t:'Camisas',p:1390,g:'r',c:'Ocre e vinho',m:'Popeline tingida em peça',d:'A faixa foi pintada com a camisa montada. Por isso atravessa as mangas e escorre.',z:[[76,12,2.8],[54,54,2]],x:['calca-poca','bolsa-gancho'],bf:1},
+{id:'camiseta-retirada',n:'Camiseta Retirada',t:'Camisetas',p:460,g:'r',c:'Ocre e vinho',m:'Malha lavada em duas cores',d:'0600, hora de retirada. Da caçamba e de quem ainda está na pista.',z:[[49,11,2.2],[82,98,3]],x:['jaqueta-amassado','jeans-arranque'],bf:1},
+{id:'camiseta-poste',n:'Camiseta Poste',t:'Camisetas',p:460,g:'r',c:'Vinho lavado',m:'Malha lavada com barra desfiada',d:'A hera vestiu o poste de gala. As sandálias ficaram no fio.',z:[[58,5,2.4],[79,94,3]],x:['calca-queda','bolsa-entulho'],bf:1},
+{id:'bolsa-entulho',n:'Bolsa Entulho',t:'Bolsas',p:1690,g:'b',c:'Cal e terracota',m:'Couro macio',k:'Pequena, 22 × 26 cm',d:'Um saco de entulho em couro, fechado com arame. Parece cheio de tijolo.',z:[[48,22,2.4],[48,100,2.4]],x:['camisa-cal','camisa-hera'],bf:1},
+/* Coleção Ninguém. nv:1 = camisetas Fim da noite */
 {id:'camiseta-globo',n:'Camiseta Globo',t:'Camisetas',p:460,g:'r',c:'Grafite lavado',m:'Malha lavada com barra desfiada',d:'O globo quebrou e o que tinha dentro escorreu. A festa acabou.',z:[[50,48,2],[81,100,3]],x:['jeans-arranque','bolsa-meia-lua'],nv:1},
 {id:'camiseta-arreio',n:'Camiseta Arreio',t:'Camisetas',p:440,g:'r',c:'Preto',m:'Malha preta pesada',d:'Um coração de metal preso por tiras de couro. Manusear sem cuidado.',z:[[50,42,2],[77,100,3]],x:['calca-poca','bolsa-barra'],nv:1},
 {id:'camiseta-rimel',n:'Camiseta Rímel',t:'Camisetas',p:440,g:'r',c:'Preto',m:'Malha preta pesada',d:'O olho borrou e chorou strass. Não foi nada.',z:[[50,38,2],[77,100,3]],x:['calca-queda','bolsa-noitada'],nv:1},
@@ -27,5 +41,5 @@ const PECAS=[
 {id:'bolsa-lapela',n:'Bolsa Lapela',t:'Bolsas',p:2190,g:'b',c:'Preto',m:'Couro',k:'Média, 30 × 24 cm',d:'Shoulder bag com a aba cortada como gola de blazer.',z:[[50,60,2.2],[50,78,2.4]],x:['blazer-avesso','camisa-contato']},
 {id:'bolsa-noitada',n:'Bolsa Noitada',t:'Bolsas',p:1590,g:'b',c:'Preto',m:'Couro com brilho',k:'Pequena, 32 × 13 cm',d:'Shoulder bag curta, de couro com brilho para o flash.',z:[[50,72,2.2],[86,55,3]],x:['blazer-haste','camiseta-raio-x']},
 {id:'bolsa-punho',n:'Bolsa Punho',t:'Bolsas',p:890,g:'b',c:'Preto',m:'Couro',k:'Micro, 12 × 13 cm',d:'Um punho de camisa em couro, preso por corrente.',z:[[50,48,2],[62,70,3]],x:['camisa-contato','calca-poca']}];
-const COLECAO=PECAS.filter(p=>p.t!=='Bolsas'), BOLSAS=PECAS.filter(p=>p.t==='Bolsas'), NOVAS=PECAS.filter(p=>p.nv);
+const COLECAO=PECAS.filter(p=>p.t!=='Bolsas'), area=p=>p.k.match(/\d+/g).reduce((x,y)=>x*y), TAMB=['Gigante','Grande','Média','Pequena','Micro'], BOLSAS=PECAS.filter(p=>p.t==='Bolsas').sort((a,b)=>TAMB.indexOf(a.k.split(',')[0])-TAMB.indexOf(b.k.split(',')[0])||area(b)-area(a)), BOTA=PECAS.filter(p=>p.bf), NOVAS=PECAS.filter(p=>p.nv);
 const peca=id=>PECAS.find(p=>p.id===id), real=v=>'R$ '+v.toLocaleString('pt-BR');
